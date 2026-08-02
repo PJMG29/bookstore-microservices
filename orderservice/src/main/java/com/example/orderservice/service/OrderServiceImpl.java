@@ -1,5 +1,7 @@
 package com.example.orderservice.service;
 
+import com.example.orderservice.dto.OrderPlacedEvent;
+import org.springframework.kafka.core.KafkaTemplate;
 import com.example.orderservice.client.*;
 import com.example.orderservice.dto.OrderRequestDto;
 import com.example.orderservice.dto.OrderResponseDto;
@@ -11,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+
 @Service
 @RequiredArgsConstructor
 public class OrderServiceImpl implements OrderService {
@@ -18,6 +21,7 @@ public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
     private final BookServiceClient bookServiceClient;
     private final PaymentServiceClient paymentServiceClient;
+    private final KafkaTemplate<String, OrderPlacedEvent> kafkaTemplate;
 
     @Override
     @Transactional
@@ -36,6 +40,21 @@ public class OrderServiceImpl implements OrderService {
                 .build();
 
         Order saved = orderRepository.save(order);
+        OrderPlacedEvent event = OrderPlacedEvent.builder()
+                .orderId(saved.getId())
+                .bookId(saved.getBookId())
+                .bookTitle(book.getTitle())
+                .quantity(saved.getQuantity())
+                .totalPrice(saved.getTotalPrice())
+                .status(saved.getStatus())
+                .build();
+
+        try {
+            kafkaTemplate.send("order-placed-topic", event);
+        } catch (Exception e) {
+            org.slf4j.LoggerFactory.getLogger(getClass())
+                    .error("Failed to publish OrderPlacedEvent for order {}: {}", saved.getId(), e.getMessage());
+        }
 
         return OrderResponseDto.builder()
                 .id(saved.getId()).bookId(saved.getBookId()).bookTitle(book.getTitle())
