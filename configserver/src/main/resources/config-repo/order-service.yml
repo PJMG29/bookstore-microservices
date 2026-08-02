@@ -1,0 +1,27 @@
+server:
+  port: 8083
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/orderdb
+    driver-class-name: org.postgresql.Driver
+    username: postgres
+    password: postgres
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+services:
+  book-service:
+    url: http://localhost:8082
+  payment-service:
+    url: http://localhost:8084
+
+app:
+  jwt:
+    secret: this-is-a-local-dev-only-secret-key-change-me-1234567890
+    expiration-ms: 86400000
