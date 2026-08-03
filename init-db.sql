@@ -1,0 +1,4 @@
+CREATE DATABASE userdb;
+CREATE DATABASE bookstore;
+CREATE DATABASE orderdb;
+CREATE DATABASE paymentdb;
