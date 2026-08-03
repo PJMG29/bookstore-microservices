@@ -36,5 +36,7 @@ jobs:
               mvn clean package -DskipTests -Dmaven.test.skip=true
             fi
           else
-            echo "No pom.xml found in ./${{ matrix.service }}, skipping."
+            echo "No pom.xml found in ./${{ matrix.service }}"
+            ls -la
+            exit 1
           fi
