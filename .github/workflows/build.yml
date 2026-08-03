@@ -30,7 +30,7 @@ jobs:
         working-directory: ./${{ matrix.service }}
         run: |
           if [ -f "./mvnw" ]; then
-            ./mvnw clean package -Dmaven.test.skip=true
+            ./mvnw clean package -DskipTests -Dmaven.test.skip=true
           else
-            mvn clean package -Dmaven.test.skip=true
+            mvn clean package -DskipTests -Dmaven.test.skip=true
           fi
