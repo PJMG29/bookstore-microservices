@@ -1,3 +1,4 @@
+Set-Content -Path .github\workflows\build.yml -Value @"
 name: Build and Test
 
 on:
@@ -26,11 +27,16 @@ jobs:
         run: |
           find . -name "mvnw" -exec chmod +x {} +
 
-      - name: Build ${{ matrix.service }}
+      - name: Build `${{ matrix.service }}
         working-directory: ./${{ matrix.service }}
         run: |
-          if [ -f "./mvnw" ]; then
-            ./mvnw clean package -DskipTests -Dmaven.test.skip=true
+          if [ -f "pom.xml" ]; then
+            if [ -f "./mvnw" ]; then
+              ./mvnw clean package -DskipTests -Dmaven.test.skip=true
+            else
+              mvn clean package -DskipTests -Dmaven.test.skip=true
+            fi
           else
-            mvn clean package -DskipTests -Dmaven.test.skip=true
+            echo "No pom.xml found in ./${{ matrix.service }}, skipping."
           fi
+"@
